@@ -1,0 +1,41 @@
+center_id,name,type,city,state,latitude,longitude,slots_per_week,avg_turnaround_days
+C001,Mumbai Transplant Hospital (Demo),Transplant Hospital,Mumbai,Maharashtra,19.0939,72.8325,3,
+C002,Mumbai HLA Lab (Demo),HLA Lab,Mumbai,Maharashtra,19.0545,72.844,4,4.0
+C003,Mumbai Apheresis Center (Demo),Apheresis Center,Mumbai,Maharashtra,19.089,72.8332,4,
+C004,Delhi Transplant Hospital (Demo),Transplant Hospital,Delhi,Delhi,28.5819,77.2105,1,
+C005,Delhi HLA Lab (Demo),HLA Lab,Delhi,Delhi,28.6161,77.2316,14,9.0
+C006,Delhi Apheresis Center (Demo),Apheresis Center,Delhi,Delhi,28.582,77.2189,15,
+C007,Bengaluru Transplant Hospital (Demo),Transplant Hospital,Bengaluru,Karnataka,13.0069,77.6159,2,
+C008,Bengaluru HLA Lab (Demo),HLA Lab,Bengaluru,Karnataka,12.9898,77.574,5,6.0
+C009,Bengaluru Apheresis Center (Demo),Apheresis Center,Bengaluru,Karnataka,13.0157,77.5737,4,
+C010,Chennai Transplant Hospital (Demo),Transplant Hospital,Chennai,Tamil Nadu,13.068,80.2559,3,
+C011,Chennai HLA Lab (Demo),HLA Lab,Chennai,Tamil Nadu,13.0904,80.3007,14,10.0
+C012,Chennai Apheresis Center (Demo),Apheresis Center,Chennai,Tamil Nadu,13.0836,80.3173,9,
+C013,Hyderabad Transplant Hospital (Demo),Transplant Hospital,Hyderabad,Telangana,17.3479,78.4693,5,
+C014,Hyderabad HLA Lab (Demo),HLA Lab,Hyderabad,Telangana,17.4285,78.4762,6,4.0
+C015,Hyderabad Apheresis Center (Demo),Apheresis Center,Hyderabad,Telangana,17.3446,78.4628,7,
+C016,Kolkata Transplant Hospital (Demo),Transplant Hospital,Kolkata,West Bengal,22.6185,88.3955,1,
+C017,Kolkata HLA Lab (Demo),HLA Lab,Kolkata,West Bengal,22.558,88.3553,8,5.0
+C018,Kolkata Apheresis Center (Demo),Apheresis Center,Kolkata,West Bengal,22.557,88.331,7,
+C019,Pune Transplant Hospital (Demo),Transplant Hospital,Pune,Maharashtra,18.5402,73.8784,1,
+C020,Pune HLA Lab (Demo),HLA Lab,Pune,Maharashtra,18.5309,73.8271,14,6.0
+C021,Pune Apheresis Center (Demo),Apheresis Center,Pune,Maharashtra,18.4863,73.8479,13,
+C022,Ahmedabad Transplant Hospital (Demo),Transplant Hospital,Ahmedabad,Gujarat,23.0388,72.542,3,
+C023,Ahmedabad HLA Lab (Demo),HLA Lab,Ahmedabad,Gujarat,23.0543,72.5976,6,3.0
+C024,Ahmedabad Apheresis Center (Demo),Apheresis Center,Ahmedabad,Gujarat,23.0505,72.5601,4,
+C025,Jaipur Transplant Hospital (Demo),Transplant Hospital,Jaipur,Rajasthan,26.8811,75.8343,3,
+C026,Jaipur Apheresis Center (Demo),Apheresis Center,Jaipur,Rajasthan,26.9485,75.8043,5,
+C027,Lucknow Transplant Hospital (Demo),Transplant Hospital,Lucknow,Uttar Pradesh,26.8265,80.9247,5,
+C028,Lucknow HLA Lab (Demo),HLA Lab,Lucknow,Uttar Pradesh,26.8747,80.9428,12,9.0
+C029,Lucknow Apheresis Center (Demo),Apheresis Center,Lucknow,Uttar Pradesh,26.8997,80.9138,10,
+C030,Kochi Transplant Hospital (Demo),Transplant Hospital,Kochi,Kerala,9.8891,76.2247,1,
+C031,Chandigarh Transplant Hospital (Demo),Transplant Hospital,Chandigarh,Chandigarh,30.748,76.7896,4,
+C032,Chandigarh HLA Lab (Demo),HLA Lab,Chandigarh,Chandigarh,30.7796,76.7829,11,3.0
+C033,Chandigarh Apheresis Center (Demo),Apheresis Center,Chandigarh,Chandigarh,30.6915,76.8185,15,
+C034,Vellore Transplant Hospital (Demo),Transplant Hospital,Vellore,Tamil Nadu,12.8967,79.1441,1,
+C035,Bhubaneswar Transplant Hospital (Demo),Transplant Hospital,Bhubaneswar,Odisha,20.2503,85.8422,3,
+C036,Bhubaneswar HLA Lab (Demo),HLA Lab,Bhubaneswar,Odisha,20.3262,85.8208,4,7.0
+C037,Bhubaneswar Apheresis Center (Demo),Apheresis Center,Bhubaneswar,Odisha,20.3008,85.7899,8,
+C038,Guwahati Transplant Hospital (Demo),Transplant Hospital,Guwahati,Assam,26.1663,91.7439,5,
+C039,Guwahati HLA Lab (Demo),HLA Lab,Guwahati,Assam,26.1499,91.7389,4,8.0
+C040,Guwahati Apheresis Center (Demo),Apheresis Center,Guwahati,Assam,26.1732,91.7208,3,

@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+/* Design tokens: change a color or the font here and the whole app follows. */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'Nirmala UI', system-ui, sans-serif; /* Nirmala: Hindi and Tamil */
+  /* Names, headings and big numbers. Nirmala covers Hindi, Tamil, Telugu and Malayalam. */
+  --font-display: Georgia, 'Nirmala UI', serif;
+  --color-ink: #101a33;
+  --color-muted: #566079;
+  --color-canvas: #f3f5f9;
+  --color-line: #e3e7ef;
+  --color-navy: #0e1633;
+  --color-action: #2c47c8;
+  --color-action-dark: #1f349c;
+  --color-action-soft: #eef1fd;
+  --color-match: #11735a;
+  --color-miss: #c25e00;
+  --color-alert: #a8231a;
+  --shadow-sheet: 0 1px 2px rgb(16 26 51 / 0.06), 0 12px 32px -16px rgb(16 26 51 / 0.18);
+}
+
+:root { color-scheme: light; }
+html.large-text { font-size: 118.75%; }
+body { @apply bg-canvas text-ink antialiased; }
+/* Georgia has only regular and bold, so display text stays regular.
+   lining-nums keeps digits the same height. */
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  font-weight: 400 !important;
+  font-variant-numeric: lining-nums;
+}
+
+/* The dark band behind every page title runs the full width of the window. */
+.band {
+  background: var(--color-navy);
+  color: #fff;
+  border-image: conic-gradient(var(--color-navy) 0 0) fill 0 / / 0 100vw; /* paints past both sides */
+}
+.band .text-muted { color: #b9c2dd; }
+html.high-contrast .band .text-muted { color: #fff; }
+.band :focus-visible { outline-color: #ffc53d; }
+
+/* Settings menu, opened from the top bar */
+#settings { position: fixed; inset: 5rem 1rem auto auto; margin: 0; width: min(24rem, calc(100vw - 2rem)); }
+:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+summary { cursor: pointer; }
+
+dialog.drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(28rem, 100vw);
+  max-width: 100vw;
+  border: 0;
+  color: var(--color-ink);
+}
+dialog.drawer::backdrop { background: rgb(19 29 56 / 0.45); }
+
+/* High contrast: darker text, stronger borders, same layout. */
+html.high-contrast {
+  --color-ink: #000000;
+  --color-muted: #1c1c1c;
+  --color-canvas: #ffffff;
+  --color-line: #000000;
+  --color-navy: #000000;
+  --color-action: #0a2f8f;
+  --color-action-dark: #061f63;
+  --color-action-soft: #e3ebff;
+  --color-match: #004d3a;
+  --color-miss: #8a3f00;
+  --color-alert: #7a0000;
+}
+/* Steps not reached yet stay light, so they differ from finished ones. */
+html.high-contrast span.bg-line { background-color: #c4c4c4; }
+html.high-contrast li.border-line { border-color: #c4c4c4; }
+/* Chart labels and gridlines */
+html.high-contrast .recharts-cartesian-axis-tick text { fill: #000000; }
+html.high-contrast .recharts-cartesian-grid line { stroke: #767676; }
+html.high-contrast .recharts-cartesian-axis-line { stroke: #000000; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
