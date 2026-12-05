@@ -19,7 +19,7 @@
   --shadow-sheet: 0 1px 2px rgb(16 26 51 / 0.06), 0 12px 32px -16px rgb(16 26 51 / 0.18);
 }
 
-:root { color-scheme: light; }
+:root { color-scheme: light; --chart-blue: #2456c9; --chart-orange: #c25e00; }
 html.large-text { font-size: 118.75%; }
 body { @apply bg-canvas text-ink antialiased; }
 /* Georgia has only regular and bold, so display text stays regular.
@@ -74,9 +74,60 @@ html.high-contrast {
 html.high-contrast span.bg-line { background-color: #c4c4c4; }
 html.high-contrast li.border-line { border-color: #c4c4c4; }
 /* Chart labels and gridlines */
-html.high-contrast .recharts-cartesian-axis-tick text { fill: #000000; }
+html.high-contrast .recharts-wrapper text { fill: #000000 !important; }
 html.high-contrast .recharts-cartesian-grid line { stroke: #767676; }
 html.high-contrast .recharts-cartesian-axis-line { stroke: #000000; }
+
+/* Dark mode. Most colors follow the tokens; white sheets and pale tints are set below. */
+html.dark {
+  color-scheme: dark;
+  --chart-blue: #6d8dff;
+  --chart-orange: #e8842c;
+  --color-ink: #e8ebf5;
+  --color-muted: #a3adc7;
+  --color-canvas: #0c1020;
+  --color-line: #2c3450;
+  --color-navy: #070a16;
+  --color-action: #3b57d6;
+  --color-action-dark: #2c47c8;
+  --color-action-soft: #222c52;
+  --color-match: #12795f;
+  --color-miss: #ff9f4a;
+  --color-alert: #ff8a80;
+}
+html.dark .bg-white:not(header *) { background-color: #161c30; }
+html.dark .text-action { color: #9db0ff; }
+html.dark .bg-orange-50 { background-color: #33240f; }
+html.dark .bg-red-50 { background-color: #3a1a1c; }
+html.dark .bg-red-100 { background-color: #4d2023; }
+html.dark .bg-orange-100 { background-color: #4a2e12; }
+html.dark .bg-yellow-100 { background-color: #423a10; }
+html.dark .bg-slate-100 { background-color: #2a3247; }
+html.dark .border-navy { border-color: #6b7595; }
+html.dark .recharts-wrapper text { fill: #c3cbe0 !important; }
+html.dark .recharts-cartesian-grid line { stroke: #2c3450; }
+html.dark .recharts-default-tooltip { background-color: #161c30 !important; border-color: #2c3450 !important; }
+html.dark .recharts-tooltip-cursor { fill: #222c52; }
+
+/* Dark mode and high contrast together: white on black. */
+html.dark.high-contrast {
+  --chart-blue: #8fb0ff;
+  --color-ink: #ffffff;
+  --color-muted: #eaeaea;
+  --color-canvas: #000000;
+  --color-line: #ffffff;
+  --color-navy: #000000;
+  --color-action: #2541c4;
+  --color-action-soft: #14206b;
+  --color-match: #00674e;
+  --color-miss: #ffb36b;
+  --color-alert: #ffa8a0;
+}
+html.dark.high-contrast .bg-white:not(header *) { background-color: #000000; }
+html.dark.high-contrast .text-action { color: #b9c8ff; }
+html.dark.high-contrast span.bg-line { background-color: #555555; }
+html.dark.high-contrast .recharts-wrapper text { fill: #ffffff !important; }
+html.dark.high-contrast .recharts-cartesian-grid line { stroke: #8a8a8a; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

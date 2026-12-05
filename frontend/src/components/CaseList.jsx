@@ -28,6 +28,9 @@ export default function CaseList({ cases, stages, onOpen }) {
           {shown.map((c) => {
             const step = stages.indexOf(c.stage)
             const done = c.status === 'completed'
+            const action = done ? 'View case'
+              : c.consent !== 'given' && step + 1 >= stages.indexOf('Confirmatory Typing') ? 'Ask for consent with the donor'
+                : NEXT_LABEL[stages[step + 1]]
             return (
               <li key={c.case_id} className="grid gap-3 p-4 lg:grid-cols-[1.3fr_1.3fr_15rem] lg:items-center">
                 <div>
@@ -46,8 +49,8 @@ export default function CaseList({ cases, stages, onOpen }) {
                   <div className="text-sm text-muted">{t('Step {n} of {total}', { n: step + 1, total: stages.length })}</div>
                 </div>
                 <Button kind={done ? 'secondary' : 'primary'} onClick={() => onOpen(c.case_id)}
-                  aria-label={`${t(done ? 'View case' : NEXT_LABEL[stages[step + 1]])}, ${c.patient_name}`}>
-                  {t(done ? 'View case' : NEXT_LABEL[stages[step + 1]])}
+                  aria-label={`${t(action)}, ${c.patient_name}`}>
+                  {t(action)}
                 </Button>
               </li>
             )

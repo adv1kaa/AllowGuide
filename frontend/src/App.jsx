@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { LANGUAGES, useI18n } from './i18n/index.jsx'
 import Analytics from './pages/Analytics.jsx'
 import Chat from './pages/Chat.jsx'
@@ -7,6 +7,7 @@ import Login from './pages/Login.jsx'
 import Model from './pages/Model.jsx'
 import PatientDetail from './pages/PatientDetail.jsx'
 import Patients from './pages/Patients.jsx'
+import Privacy from './pages/Privacy.jsx'
 import Pipeline from './pages/Pipeline.jsx'
 import useReadAloud from './useReadAloud.js'
 
@@ -46,6 +47,7 @@ export default function App() {
   const { t, lang, setLang } = useI18n()
   const [large, toggleLarge] = useSetting('largeText', 'large-text')
   const [contrast, toggleContrast] = useSetting('highContrast', 'high-contrast')
+  const [dark, toggleDark] = useSetting('darkMode', 'dark')
   const { pathname } = useLocation()
   const [session, setSession] = useState(readSession)
   const signIn = (next) => {
@@ -105,6 +107,9 @@ export default function App() {
           </select>
         </label>
         <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={dark} onClick={toggleDark} className={toggleClass(dark)}>
+            {t('Dark mode')}
+          </button>
           <button type="button" aria-pressed={large} onClick={toggleLarge} className={toggleClass(large)}>
             {t('Larger text')}
           </button>
@@ -122,7 +127,8 @@ export default function App() {
 
       <main id="content" className="overflow-x-clip px-4 pb-12 sm:px-8">
         <div className="mx-auto max-w-6xl">
-          {!session ? <Login onSignIn={signIn} /> : <Routes>
+          {!session && pathname !== '/privacy' ? <Login onSignIn={signIn} /> : <Routes>
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/" element={<Patients />} />
             <Route path="/patients/:patientId" element={<PatientDetail />} />
             <Route path="/pipeline" element={<Pipeline />} />
@@ -134,7 +140,8 @@ export default function App() {
         </div>
       </main>
       <footer className="px-4 pb-6 text-center text-sm text-muted">
-        {t('Synthetic demo data, no real people. Doctors make the final decision.')}
+        {t('Synthetic demo data, no real people. Doctors make the final decision.')}{' '}
+        <Link to="/privacy" className="underline">{t('Privacy and consent')}</Link>
       </footer>
     </div>
   )

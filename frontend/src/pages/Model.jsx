@@ -33,7 +33,7 @@ export default function Model() {
       <div className="mt-4">
         <BarCard title={t('What influences the prediction most')}
           note={t('SHAP global importance (average effect, log-odds). Shows influence on the model, not cause.')}
-          data={data.shap_global_importance} labelKey="label" valueKey="mean_abs_shap" valueName="Mean |SHAP|"
+          data={data.shap_global_importance.map((row) => ({ ...row, label: t(row.label) }))} labelKey="label" valueKey="mean_abs_shap" valueName={t('Mean |SHAP|')}
           format={(v) => v.toFixed(2)} labelWidth={170} />
       </div>
 
@@ -43,13 +43,13 @@ export default function Model() {
           <table className="mt-2 w-full">
             <thead>
               <tr className="text-left text-sm text-muted">
-                <th>{t('Metric')}</th>{models.map(([k]) => <th key={k} className="text-right">{NAMES[k]}</th>)}
+                <th>{t('Metric')}</th>{models.map(([k]) => <th key={k} className="text-right">{t(NAMES[k])}</th>)}
               </tr>
             </thead>
             <tbody>
               {ROWS.map(([key, label]) => (
                 <tr key={key} className="border-t border-line">
-                  <td className="py-2">{label}</td>
+                  <td className="py-2">{t(label)}</td>
                   {models.map(([k, m]) => <td key={k} className="py-2 text-right tabular-nums">{m[key].toFixed(3)}</td>)}
                 </tr>
               ))}
@@ -58,7 +58,7 @@ export default function Model() {
           <p className="mt-2 text-sm text-muted">{t('The two models perform about the same on this data.')}</p>
         </Panel>
         <div className="space-y-4">
-          {models.map(([key, m]) => <Confusion key={key} name={NAMES[key]} c={m.confusion_matrix} />)}
+          {models.map(([key, m]) => <Confusion key={key} name={t(NAMES[key])} c={m.confusion_matrix} />)}
         </div>
       </div>
     </>

@@ -19,7 +19,7 @@ export default function Patients() {
   const text = search.trim().toLowerCase()
   const found = all.filter((p) =>
     (level === 'All' || p.triage.level === level) &&
-    `${p.patient_id} ${p.name} ${p.diagnosis} ${p.hospital_city}`.toLowerCase().includes(text))
+    `${p.patient_id} ${p.name} ${p.diagnosis} ${p.hospital_city} ${t(p.diagnosis)} ${t(p.hospital_city)}`.toLowerCase().includes(text))
   const tabs = ['All', 'Critical', 'High', 'Medium', 'Low'].map((l) =>
     [l, `${t(l)} (${l === 'All' ? all.length : all.filter((p) => p.triage.level === l).length})`])
 
@@ -55,8 +55,8 @@ export default function Patients() {
                       <div className="text-sm text-muted">{t(p.sex === 'M' ? '{age} years, male' : '{age} years, female', { age: p.age })}</div>
                     </div>
                     <div>
-                      <div>{p.diagnosis}</div>
-                      <div className="text-sm text-muted">{p.hospital_city}. {t('Waiting {days} days', { days: p.triage.days_waiting })}</div>
+                      <div>{t(p.diagnosis)}</div>
+                      <div className="text-sm text-muted">{t(p.hospital_city)}. {t('Waiting {days} days', { days: p.triage.days_waiting })}</div>
                     </div>
                     <div>
                       <div className="flex items-center justify-between gap-2">

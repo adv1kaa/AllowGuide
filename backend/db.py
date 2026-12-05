@@ -45,6 +45,19 @@ history = Table(
 )
 
 
+# Every consent decision is kept (never overwritten); the latest one counts.
+consents = Table(
+    "consents", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("case_id", Integer, nullable=False),
+    Column("donor_id", String, nullable=False),
+    Column("decision", String, nullable=False),       # "given", "declined" or "withdrawn"
+    Column("language", String, nullable=False),       # language it was explained in
+    Column("recorded_by", String, nullable=False),    # staff ID (not verified in this demo)
+    Column("at", String, nullable=False),
+)
+
+
 def connect(url: str = DEFAULT_URL):
     """Open the database, creating tables and loading the CSVs if needed."""
     engine = create_engine(url)

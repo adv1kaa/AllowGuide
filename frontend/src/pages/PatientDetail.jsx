@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/index.jsx'
+import { explanation } from '../i18n/explain.js'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, percent, useApi } from '../api.js'
@@ -46,7 +47,7 @@ export default function PatientDetail() {
             above={<Link to="/" className="mb-5 inline-block text-sm text-muted hover:underline">← {t('Back to all patients')}</Link>}
             below={<HlaProfile patient={p} transplanted={transplanted} />}>
             {t(p.sex === 'M' ? '{diagnosis}, {stage}. {age}-year-old male in {city}.' : '{diagnosis}, {stage}. {age}-year-old female in {city}.',
-              { diagnosis: p.diagnosis, stage: t(p.disease_stage), age: p.age, city: p.hospital_city })}
+              { diagnosis: t(p.diagnosis), stage: t(p.disease_stage), age: p.age, city: t(p.hospital_city) })}
             {' '}{t('Patient ID')}: {p.patient_id}
           </PageTitle>
           {!transplanted && (
@@ -174,7 +175,7 @@ function checks(d, t) {
 }
 
 function Donor({ donor: d, needsConfirm, transplanted, onInitiate }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -192,7 +193,7 @@ function Donor({ donor: d, needsConfirm, transplanted, onInitiate }) {
       <div className="grid gap-5 lg:grid-cols-[1fr_auto_1.5fr] lg:items-center xl:grid-cols-[13rem_6rem_1fr_12rem]">
         <div>
           <h3 className="text-xl font-semibold">{d.rank}. {d.name}</h3>
-          <div className="text-muted">{t(d.sex === 'M' ? '{age} years, male' : '{age} years, female', { age: d.age })}, {d.city}</div>
+          <div className="text-muted">{t(d.sex === 'M' ? '{age} years, male' : '{age} years, female', { age: d.age })}, {t(d.city)}</div>
         </div>
         <div className="flex items-center gap-4">
           <div className="whitespace-nowrap"><span className="display text-6xl">{d.hla.score}</span><span className="text-muted">/10</span></div>
@@ -221,7 +222,7 @@ function Donor({ donor: d, needsConfirm, transplanted, onInitiate }) {
 
       <details className="mt-3 border-t border-line pt-3">
         <summary className="font-semibold text-action">{t('Why this donor?')}</summary>
-        <p lang="en" className="mt-2 max-w-3xl">{d.explanation}</p>
+        <p className="mt-2 max-w-3xl">{lang === 'en' ? d.explanation : explanation(d, t, percent)}</p>
         <p className="mt-2 text-sm text-muted">{t('Overall score {score} out of 100. Blood group {group}. Donor ID {id}.', { score: d.final_score, group: d.blood_group, id: d.donor_id })}</p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full max-w-3xl text-left text-sm">

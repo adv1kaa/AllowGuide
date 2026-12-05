@@ -5,6 +5,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import hindiTamil from './translations.js'
 import teluguMalayalam from './translations-te-ml.js'
+import dataWords from './translations-data.js'
 
 export const LANGUAGES = [['en', 'English'], ['hi', 'हिंदी'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['ml', 'മലയാളം']]
 
@@ -13,6 +14,8 @@ const SOURCES = {
   hi: [hindiTamil, 0], ta: [hindiTamil, 1],
   te: [teluguMalayalam, 0], ml: [teluguMalayalam, 1],
 }
+
+const DATA_COLUMN = { hi: 0, ta: 1, te: 2, ml: 3 }
 
 const Context = createContext(null)
 
@@ -35,7 +38,7 @@ export function LanguageProvider({ children }) {
 
   const t = (text, values = {}) => {
     const [words, column] = SOURCES[lang] ?? []
-    const translated = words?.[text]?.[column] ?? text // English has no source
+    const translated = words?.[text]?.[column] ?? dataWords[text]?.[DATA_COLUMN[lang]] ?? text // English has no source
     return translated.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match)
   }
 

@@ -16,8 +16,9 @@ export default function Analytics() {
 
   const { matching: m, registry: r, pipeline } = data
   const distribution = m.best_score_distribution.map((d) => ({ ...d, label: `${d.score}/10` }))
+  const named = (rows) => rows.map((row) => ({ ...row, group: t(row.group) }))
   const dropout = (title, rows, labelWidth, note) => (
-    <BarCard title={t(title)} note={note && t(note)} data={rows} labelKey="group" valueKey="dropout_rate"
+    <BarCard title={t(title)} note={note && t(note)} data={named(rows)} labelKey="group" valueKey="dropout_rate"
       valueName={t('Dropout rate')} format={percent} labelWidth={labelWidth} />
   )
 
@@ -52,7 +53,7 @@ export default function Analytics() {
                   {m.patients_without_match.map((g) => (
                     <tr key={g.patient_id} className="border-t border-line">
                       <td className="py-2"><Link className="text-action underline" to={`/patients/${g.patient_id}`}>{g.patient_id}</Link></td>
-                      <td className="py-2">{g.diagnosis}</td>
+                      <td className="py-2">{t(g.diagnosis)}</td>
                       <td className="py-2">{g.best_score}/10</td>
                     </tr>
                   ))}
@@ -65,8 +66,8 @@ export default function Analytics() {
 
       {view === 'donors' && (
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <BarCard title={t('Donors by state')} data={r.donors_by_state} labelKey="group" valueKey="donors" valueName={t('Donors')} />
-          <BarCard title={t('Donors by region')} data={r.donors_by_region} labelKey="group" valueKey="donors" valueName={t('Donors')} labelWidth={80} />
+          <BarCard title={t('Donors by state')} data={named(r.donors_by_state)} labelKey="group" valueKey="donors" valueName={t('Donors')} />
+          <BarCard title={t('Donors by region')} data={named(r.donors_by_region)} labelKey="group" valueKey="donors" valueName={t('Donors')} labelWidth={80} />
         </div>
       )}
 

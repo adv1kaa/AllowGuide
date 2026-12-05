@@ -3,13 +3,18 @@ import { useI18n } from '../i18n/index.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, useApi } from '../api.js'
+import CaseHistory from '../components/CaseHistory.jsx'
 import CaseList from '../components/CaseList.jsx'
+import Consent from '../components/Consent.jsx'
 import Contact from '../components/Contact.jsx'
 import { NEXT_LABEL } from '../components/stages.js'
 import { Button, Level, PageTitle, Status } from '../components/ui.jsx'
 
 // Stages that book a slot, and the type of center that provides it.
 const SLOT_STAGES = { 'Confirmatory Typing': 'HLA Lab', 'Collection Scheduled': 'Apheresis Center' }
+const NEEDS_CONSENT = 'Confirmatory Typing' // from this stage on
+// Hard to undo, so ask once more.
+const FINAL_STAGES = ['Transplanted']
 const CLOSE_REASONS = ['Donor declined', 'Donor not reachable', 'Failed confirmatory typing', 'Failed medical workup']
 
 function readView() {
@@ -104,9 +109,9 @@ export default function Pipeline() {
 }
 
 function CaseDrawer({ item: c, stages, onChange, onClose }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const dialog = useRef(null)
-  const [mode, setMode] = useState(null) // null, 'center' or 'close'
+  const [mode, setMode] = useState(null) // null, 'center', 'close', 'consent', 'confirm' or 'withdraw'
   const [centers, setCenters] = useState([])
   const [centerId, setCenterId] = useState('')
   const [reason, setReason] = useState(CLOSE_REASONS[0])
@@ -114,6 +119,7 @@ function CaseDrawer({ item: c, stages, onChange, onClose }) {
   const [busy, setBusy] = useState(false)
   const step = stages.indexOf(c.stage)
   const next = stages[step + 1]
+  const needsConsent = c.consent !== 'given' && step + 1 >= stages.indexOf(NEEDS_CONSENT)
 
   // showModal gives keyboard focus trapping and closing with Escape.
   useEffect(() => { if (!dialog.current.open) dialog.current.showModal() }, [])
@@ -138,6 +144,7 @@ function CaseDrawer({ item: c, stages, onChange, onClose }) {
   // Stages with a slot first show the nearest centers with room.
   function moveNext() {
     const type = SLOT_STAGES[next]
+    if (FINAL_STAGES.includes(next)) return setMode('confirm')
     if (!type) return send('advance', {})
     return run(async () => {
       const options = (await api(`/pipeline/${c.case_id}/suggestions`))[type]
@@ -156,7 +163,7 @@ function CaseDrawer({ item: c, stages, onChange, onClose }) {
         <h2 id="case-title" className="text-2xl font-bold">{c.patient_name}</h2>
         <Button kind="secondary" onClick={() => dialog.current.close()}>{t('Close panel')}</Button>
       </div>
-      <p className="mt-1">{t('Donor {name} from {city}. HLA match {score} of 10.', { name: c.donor_name, city: c.donor_city, score: c.hla_score })}</p>
+      <p className="mt-1">{t('Donor {name} from {city}. HLA match {score} of 10.', { name: c.donor_name, city: t(c.donor_city), score: c.hla_score })}</p>
       <Link to={`/patients/${c.patient_id}`} className="font-semibold text-action underline">{t('Open patient record')}</Link>
 
       <ol className="my-5 space-y-1" aria-label={t('Progress')}>
@@ -175,8 +182,31 @@ function CaseDrawer({ item: c, stages, onChange, onClose }) {
 
       {c.status === 'active' && mode === null && (
         <div className="mt-5 flex flex-col gap-2">
-          <Button disabled={busy} onClick={moveNext}>{t(NEXT_LABEL[next])}</Button>
+          {needsConsent
+            ? <Button disabled={busy} onClick={() => setMode('consent')}>{t('Ask for consent with the donor')}</Button>
+            : <Button disabled={busy} onClick={moveNext}>{t(NEXT_LABEL[next])}</Button>}
+          {c.consent === 'given' && <Button kind="secondary" disabled={busy} onClick={() => setMode('withdraw')}>{t('Donor withdraws consent')}</Button>}
           <Button kind="danger" disabled={busy} onClick={() => setMode('close')}>{t('Stop this case')}</Button>
+        </div>
+      )}
+
+      {c.consent && <p className="mt-3 font-semibold">{t(`Consent ${c.consent}`)}</p>}
+
+      {c.status === 'active' && mode === 'consent' && (
+        <Consent donorName={c.donor_name} busy={busy} onCancel={() => setMode(null)}
+          onDecide={(decision, language) => send('consent', { decision, language })} />
+      )}
+
+      {c.status === 'active' && (mode === 'confirm' || mode === 'withdraw') && (
+        <div role="alert" className="mt-5 space-y-3 rounded-lg border border-line p-4">
+          <p className="font-semibold">{t(mode === 'confirm'
+            ? 'Please confirm: mark this patient as transplanted? This cannot be undone and stops other cases for this patient.'
+            : 'Please confirm: the donor withdraws consent? The case stops and cannot be reopened.')}</p>
+          <Button kind={mode === 'withdraw' ? 'danger' : 'primary'} disabled={busy}
+            onClick={() => (mode === 'confirm' ? send('advance', {}) : send('consent', { decision: 'withdrawn', language: lang }))}>
+            {t('Confirm')}
+          </Button>{' '}
+          <Button kind="secondary" onClick={() => setMode(null)}>{t('Cancel')}</Button>
         </div>
       )}
 
@@ -208,6 +238,7 @@ function CaseDrawer({ item: c, stages, onChange, onClose }) {
         </div>
       )}
       {error && <div className="mt-3"><Status error={error} /></div>}
+      <CaseHistory key={c.updated_at + c.consent} caseId={c.case_id} />
     </dialog>
   )
 }

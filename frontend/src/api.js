@@ -1,10 +1,15 @@
 // All calls to the backend go through here.
 import { useCallback, useEffect, useState } from 'react'
 
+// Sent with changes so the case history can say who made them (demo, not verified).
+function staffId() {
+  try { return (JSON.parse(sessionStorage.getItem('session'))?.staffId ?? '').replace(/[^A-Za-z0-9_-]/g, '') } catch { return '' }
+}
+
 export async function api(path, body) {
   const options = body === undefined
     ? undefined
-    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Staff-Id': staffId() }, body: JSON.stringify(body) }
   const response = await fetch(`/api${path}`, options)
   const data = await response.json().catch(() => null)
   if (!response.ok) {

@@ -31,6 +31,11 @@ def start(client, patient_id, donor_id, **extra):
                        json={"patient_id": patient_id, "donor_id": donor_id, **extra})
 
 
+def consent(client, case_id, decision):
+    return client.post(f"/api/pipeline/{case_id}/consent", json={"decision": decision},
+                       headers={"X-Staff-Id": "DOC-001"})
+
+
 def test_patients_sorted_by_urgency(client):
     scores = [p["triage"]["score"] for p in client.get("/api/patients").json()]
     assert scores == sorted(scores, reverse=True)
@@ -54,6 +59,9 @@ def test_full_pipeline(client):
 
     case_id = first["case_id"]
     for expected in STAGES[1:]:
+        if expected == "Confirmatory Typing":
+            assert client.post(f"/api/pipeline/{case_id}/advance").status_code == 409
+            assert consent(client, case_id, "given").status_code == 200
         case = client.post(f"/api/pipeline/{case_id}/advance").json()
         assert case["stage"] == expected
 
@@ -79,6 +87,7 @@ def test_slots_are_used_and_freed(client):
     url = f"/api/pipeline/{case_id}"
     before = client.get(f"{url}/suggestions").json()["HLA Lab"][0]
     client.post(f"{url}/advance")
+    consent(client, case_id, "given")
     case = client.post(f"{url}/advance").json()          # Confirmatory Typing
     assert case["lab_id"] == before["center_id"]
     used = {c["center_id"]: c["used_slots"] for c in client.get("/api/centers").json()}
@@ -115,3 +124,29 @@ def test_contact_only_while_case_is_active(client):
     closed = client.post(f"/api/pipeline/{case['case_id']}/close",
                          json={"reason": "Donor declined"}).json()
     assert closed["donor_contact"] is None
+
+
+def test_withdrawn_consent_stops_case_and_hides_donor(client):
+    patient_id, donors = find_patient(client)
+    donor_id = donors[0]["donor_id"]
+    case_id = start(client, patient_id, donor_id).json()["case_id"]
+    assert consent(client, case_id, "given").status_code == 409   # not contacted yet
+    client.post(f"/api/pipeline/{case_id}/advance")
+    assert consent(client, case_id, "withdrawn").status_code == 409
+    assert consent(client, case_id, "given").json()["consent"] == "given"
+
+    case = consent(client, case_id, "withdrawn").json()
+    assert case["status"] == "closed" and case["donor_contact"] is None
+    history = client.get(f"/api/pipeline/{case_id}").json()["history"]
+    assert "Consent withdrawn (by DOC-001)" in [e["event"] for e in history]
+    ranked = client.get(f"/api/patients/{patient_id}/donors").json()["donors"]
+    assert donor_id not in [d["donor_id"] for d in ranked]
+    assert start(client, patient_id, donor_id).status_code == 409
+
+
+def test_declined_consent_stops_case(client):
+    patient_id, donors = find_patient(client)
+    case_id = start(client, patient_id, donors[0]["donor_id"]).json()["case_id"]
+    client.post(f"/api/pipeline/{case_id}/advance")
+    case = consent(client, case_id, "declined").json()
+    assert case["close_reason"] == "Donor did not give consent"

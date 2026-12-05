@@ -7,7 +7,7 @@ matching stage. Patients with no donor at the HLA threshold are skipped.
 """
 
 from . import config
-from .pipeline import STAGES, PipelineError
+from .pipeline import CONSENT_FROM, STAGES, PipelineError
 from .ranking import rank_donors
 
 STATUS_STAGE = {"Match Found": "Match Found", "Workup": "Medical Workup",
@@ -26,10 +26,13 @@ def seed_demo_cases(pipeline, patients, donors, centers, model):
         if result["below_threshold"]:
             continue
         donor = result["donors"][0]
-        case = pipeline.create(patient["patient_id"], donor["donor_id"], donor["hla"]["score"])
+        case = pipeline.create(patient["patient_id"], donor["donor_id"], donor["hla"]["score"],
+                               by="demo data")
         used.add(donor["donor_id"])
         try:
-            for _ in range(STAGES.index(STATUS_STAGE[patient["status"]])):
-                pipeline.advance(case["case_id"], donor["city"])
+            for step in range(1, STAGES.index(STATUS_STAGE[patient["status"]]) + 1):
+                if step == CONSENT_FROM:
+                    pipeline.record_consent(case["case_id"], "given", "en", "demo data")
+                pipeline.advance(case["case_id"], donor["city"], by="demo data")
         except PipelineError:
             pass   # no free slot: the case stays at the stage it reached

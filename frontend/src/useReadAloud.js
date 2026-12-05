@@ -21,7 +21,7 @@ function findVoice(voices, wanted) {
     ?? voices.find((v) => code(v).split('-')[0] === wanted.split('-')[0])
 }
 
-export default function useReadAloud(lang, pathname) {
+export default function useReadAloud(lang, pathname, target = 'content') {
   const [speaking, setSpeaking] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const run = useRef(0) // goes up on every stop, so old callbacks are ignored
@@ -46,7 +46,7 @@ export default function useReadAloud(lang, pathname) {
     const voice = findVoice(await loadVoices(), VOICE_LANG[lang])
     if (mine !== run.current) return
     // Line by line: some browsers cut off one very long piece of speech.
-    const lines = document.getElementById('content').innerText.split('\n').map((s) => s.trim()).filter(Boolean)
+    const lines = document.getElementById(target).innerText.split('\n').map((s) => s.trim()).filter(Boolean)
     if (!voice || !lines.length) {
       setSpeaking(false)
       if (!voice) setUnavailable(true)
